@@ -289,7 +289,7 @@ Use a menu or floating panel aligned to the trailing edge of ••• (142 px r
 
 ## Setup
 
-Opens instead of Home when a new profile starts for the first time, and again until it is finished or skipped. Not in private windows, and not when the browser was started with an address. Settings → General opens it again. Every answer is kept at once, through the same settings as the settings page.
+Opens instead of Home when the browser starts, until it was finished or skipped once. So a profile from before there was a setup gets it too. Tabs from last time open as well, with the setup in front. Not in private windows, and not when the browser was started with an address. Settings → General opens it again. Every answer is kept at once, through the same settings as the settings page.
 
 The steps are Welcome, bookmarks and passwords from other browsers, theme, search and blocking, new tab page, and startup with the default browser. One column of min(680 px, 88%), with the buttons in the same place in every step.
 

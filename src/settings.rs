@@ -11,8 +11,8 @@ const PLACE: &str = "place";
 
 /// Each setting with its values, the first one being what it is without a choice.
 const CHOICES: [(&str, &[&str]); 26] = [
-    // Whether to start with the setup page. `History::open` sets it for a new profile.
-    ("setup", &["done", "due"]),
+    // Whether to start with the setup page, which is until it was finished or skipped once.
+    ("setup", &["due", "done"]),
     ("startup", &["new", "restore"]),
     ("ask", &["off", "on"]),
     (
@@ -164,6 +164,10 @@ mod tests {
         assert_eq!(awake, "a.example\nb.example");
 
         let mut settings = Settings::default();
+        assert!(
+            settings.is("setup", "due"),
+            "also in a profile from before it"
+        );
         assert_eq!((settings.sleep_after(), settings.zoom()), (Some(60.0), 1.0));
         assert_eq!(settings.glass(), 0.5);
         settings.0.insert("glass".into(), "100".into());

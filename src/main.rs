@@ -312,13 +312,21 @@ impl App for Browser {
                 let start = address::to_url(&start, self.toolbar.engine);
                 self.open_tab(ctx, start.as_str());
             }
-            None if !new && !self.private() && self.reopen_tabs(ctx, true) => {}
-            None if self.is("setup", "due") && !self.private() => {
-                self.open_tab(ctx, &format!("{HOME}setup"));
-                self.command(ctx, Command::FocusPage);
-            }
             None => {
-                self.open_tab(ctx, HOME);
+                let restored = !new && !self.private() && self.reopen_tabs(ctx, true);
+                // Without the file it could never be done.
+                let kept = self.shared.history.get().is_some();
+                if kept && !self.private() && self.is("setup", "due") {
+                    let setup = format!("{HOME}setup");
+                    // It may be one of the tabs from last time.
+                    match self.info.iter().position(|tab| tab.url == setup) {
+                        Some(i) => self.select(ctx, i),
+                        None => _ = self.open_tab(ctx, &setup),
+                    }
+                    self.command(ctx, Command::FocusPage);
+                } else if !restored {
+                    self.open_tab(ctx, HOME);
+                }
             }
         }
         let active = self.info.get(self.active);
