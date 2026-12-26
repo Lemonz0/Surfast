@@ -313,6 +313,10 @@ impl App for Browser {
                 self.open_tab(ctx, start.as_str());
             }
             None if !new && !self.private() && self.reopen_tabs(ctx, true) => {}
+            None if self.is("setup", "due") && !self.private() => {
+                self.open_tab(ctx, &format!("{HOME}setup"));
+                self.command(ctx, Command::FocusPage);
+            }
             None => {
                 self.open_tab(ctx, HOME);
             }

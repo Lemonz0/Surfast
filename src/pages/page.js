@@ -42,6 +42,8 @@ const matcher = (text) => {
   return (...parts) => words.every((word) => parts.join(' ').toLowerCase().includes(word));
 };
 
+const still = (values) => values.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const post = (path, body) =>
   fetch(path, { method: 'POST', headers: { 'X-Rust-Browser': '1' }, body });
 

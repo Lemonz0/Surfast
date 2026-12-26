@@ -1,4 +1,5 @@
-:root {
+/* Also where only a part of a page has a theme. */
+:root, [data-theme] {
   color-scheme: light dark;
   --paper: light-dark(#f5f7f9, #171a1d);
   --ink: light-dark(#16191d, #f3f5f7);

@@ -287,6 +287,22 @@ Use a menu or floating panel aligned to the trailing edge of ••• (142 px r
 - Reader view uses a centered 660 px column, 18 px serif body, 1.7 line height and an Exit reader action. Preserve page position on exit. Only offer it for eligible articles in production.
 - Print preview places the document beside destination, orientation, pages, scaling and copies. Cancel leaves the source unchanged. Downloads and saving require a real completion event before showing success.
 
+## Setup
+
+Opens instead of Home when a new profile starts for the first time, and again until it is finished or skipped. Not in private windows, and not when the browser was started with an address. Settings → General opens it again. Every answer is kept at once, through the same settings as the settings page.
+
+The steps are Welcome, bookmarks and passwords from other browsers, theme, search and blocking, new tab page, and startup with the default browser. One column of min(680 px, 88%), with the buttons in the same place in every step.
+
+The wave of the app icon is the progress: it surfs from the left edge to the right one, and the tide rises from 9% to 20% of the height. The water has three layers in the colors of the icon, and colors of its own in each tinted theme. Windows contrast themes show no water.
+
+| Change | Timing and behavior |
+|---|---|
+| Opening | The water rises and the wave surfs in over 1.9 s, the words follow. The buttons work from the start. |
+| Next or Back | The old step leaves in 200 ms, the parts of the new one come in over 620 ms, 70 ms apart, from where the wave goes. Input is never delayed. |
+| Theme | The new one spreads as a circle from its tile in 750 ms. |
+| Finish | A wave covers the page and leaves the color of Home, in 1.3 s. Skip setup goes to Home at once. |
+| Reduced motion | None of this. Steps, theme and water change at once and the water stands still. |
+
 ## Library and settings
 
 Render internal pages as full viewport destinations. Use a scroll_area with a navigation_list and a detail panel. Maximum overall width 900 px, horizontal padding 4%, top padding 30 px, navigation width 167 px and gap 16–42 px. Below 670 px, replace the left column with wrapping text navigation above content. This navigation is local to internal pages.

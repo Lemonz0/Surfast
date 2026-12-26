@@ -10,7 +10,9 @@ const SITES: [&str; 2] = ["awake", "ads-allowed"];
 const PLACE: &str = "place";
 
 /// Each setting with its values, the first one being what it is without a choice.
-const CHOICES: [(&str, &[&str]); 25] = [
+const CHOICES: [(&str, &[&str]); 26] = [
+    // Whether to start with the setup page. `History::open` sets it for a new profile.
+    ("setup", &["done", "due"]),
     ("startup", &["new", "restore"]),
     ("ask", &["off", "on"]),
     (

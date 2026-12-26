@@ -1,5 +1,3 @@
-const still = () => data.settings.values.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 const tick = () => {
   const now = new Date();
   const time = [now.getHours(), now.getMinutes()].map((n) => String(n).padStart(2, '0')).join(':');
@@ -154,7 +152,7 @@ render = () => {
   weather();
   wait();
   const { lists, settings: { values }, offer } = data;
-  document.body.classList.toggle('still', still());
+  document.body.classList.toggle('still', still(values));
   $('offer').hidden = !offer;
   $('offer-text').textContent = offer === 1 ? '1 tab was open.' : `${offer} tabs were open.`;
   $('private').hidden = !data.private;

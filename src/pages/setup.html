@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Setup</title>
+<style>{{style}}</style>
+<style>
+/* The sea takes the colors of the app icon, and each tinted theme has water of its own. */
+:root, [data-theme] { --far: #3fb1ff; --mid: #0453d0; --near: #02307d; }
+[data-theme=dusk] { --far: #e3a062; --mid: #a4602f; --near: #532f1c; }
+[data-theme=evergreen] { --far: #6fcfab; --mid: #23886a; --near: #0d4c3c; }
+[data-theme=atlantic] { --far: #62c3ee; --mid: #1f77b4; --near: #0c3f6b; }
+[data-theme=merlot] { --far: #f0a392; --mid: #b04b5e; --near: #5f2136; }
+[data-theme=sandstone] { --far: #93d3d0; --mid: #3b9aa1; --near: #175f69; }
+[data-theme=sage] { --far: #a9d3b6; --mid: #5a9b82; --near: #2b5f4e; }
+body {
+  /* How big the wave from the icon is, how far it got, and how high the water stands. */
+  --wave: 76px; --at: 0; --tide: calc(9vh + 11vh * var(--at));
+  isolation: isolate; height: 100vh; overflow: hidden; background: var(--base);
+}
+body.end { --wave: min(190px, 25vh); }
+
+.stage { display: grid; grid-template-rows: minmax(0, 1fr) auto; width: min(680px, 88%); height: calc(80vh - 66px); margin: 0 auto; }
+.stage section { grid-area: 1 / 1; min-height: 0; margin: 0 -74px; padding: 4px 74px; overflow: hidden auto; align-content: center; scroll-margin: 0; }
+.stage h1 { font: 600 34px/40px "Segoe UI Variable Display", "Segoe UI", sans-serif; letter-spacing: -.8px; }
+.stage .lead { max-width: 610px; margin: 8px 0 22px; color: var(--quiet); font-size: 15px; line-height: 22px; }
+body.end h1 { font-size: clamp(34px, 7vw, 56px); line-height: 1.08; letter-spacing: -1.8px; }
+.stage .group { background: var(--card); }
+.stage .group + .group { margin-top: 12px; }
+.stage footer { display: flex; align-items: center; gap: 8px; min-height: 58px; }
+.stage footer button { height: 38px; padding: 0 18px; border-radius: 19px; font-size: 14px; }
+.stage footer .plain { border-color: transparent; background: none; }
+#next { min-width: 118px; font-weight: 600; }
+#status { flex: 1; min-width: 0; color: var(--quiet); }
+kbd { padding: 1px 6px; border: 1px solid var(--rule); border-radius: 5px; background: var(--fill); font: inherit; font-size: 12px; }
+
+/* A color from here on, as the ink of a tile is the one of its own theme. */
+@property --ring { syntax: "<color>"; inherits: true; initial-value: black; }
+.stage { --ring: var(--ink); }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tile { position: relative; display: block; height: 92px; overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; background: var(--base) padding-box; color: var(--ink); font-weight: 600; }
+.tile span { position: relative; display: block; padding: 11px 14px; }
+.tile svg { position: absolute; left: -20%; bottom: -9px; width: 160%; height: 54px; }
+.tile[data-theme=light], .tile[data-theme=sandstone], .tile[data-theme=sage] { color-scheme: light; }
+.tile[data-theme]:not([data-theme=light], [data-theme=sandstone], [data-theme=sage]) { color-scheme: dark; }
+/* Both, as it may be either. */
+.tile[data-theme=system] { background: linear-gradient(105deg, #f7f9fb 68%, #0a0b10 68.4%) padding-box; color: #16191d; }
+:is(.tile, .pick):has(:checked) { outline: 2px solid var(--ring); outline-offset: 2px; }
+:is(.tile, .pick):has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+#engines { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; }
+.pick { display: grid; place-items: center; height: 58px; padding: 0 8px; border: 1px solid var(--rule); border-radius: 14px; background: var(--card); font-weight: 600; text-align: center; }
+
+.beside { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 16px; align-items: start; }
+/* The new tab page in small. */
+#mini { display: grid; align-content: start; height: 206px; padding: 14px; overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; background: radial-gradient(farthest-corner at 48% 95%, var(--lower), transparent 70%), var(--base); }
+#mini > div { display: grid; grid-template-rows: 1fr; opacity: 1; }
+#mini > .off { grid-template-rows: 0fr; opacity: 0; scale: .9; }
+#mini p { display: flex; gap: 6px; min-height: 0; overflow: hidden; }
+#mini b { flex: 1; height: 24px; margin-bottom: 12px; border: 1px solid var(--rule); border-radius: 7px; background: var(--fill); }
+#mini .report b { height: 66px; border-radius: 9px; box-shadow: inset 0 -14px var(--mid); }
+#mini .recent b { height: 38px; }
+#mini > .weather { justify-items: end; }
+#mini .weather b { flex: none; width: 38px; height: 10px; margin-bottom: 10px; background: var(--far); }
+
+.done { display: inline-flex; align-items: center; gap: 8px; color: var(--good); font-weight: 600; }
+.done path { stroke-dasharray: 20; }
+
+.sea { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.tide { position: absolute; inset: 0; transform: translateY(calc(-1 * var(--tide))); }
+.swell { position: absolute; top: calc(100% - 22px); left: calc(-1 * var(--long)); right: 0; }
+.swell svg { display: block; width: 100%; height: 44px; }
+.swell::after { content: ""; display: block; height: 150vh; margin-top: -1px; background: var(--water); }
+.far { --long: 620px; --water: var(--far); margin-top: -16px; }
+.mid { --long: 480px; --water: var(--mid); }
+.near { --long: 780px; --water: var(--near); margin-top: 20px; }
+.beach { --long: 620px; --water: var(--base); top: 100%; }
+#rider { position: absolute; left: 4vw; bottom: -20px; width: var(--wave); transform: translateX(calc(var(--at) * (92vw - var(--wave)))); }
+#rider img { display: block; width: 100%; transform-origin: 50% 90%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) {
+    .tide { transition: transform 1.5s cubic-bezier(.3, 1.3, .5, 1); }
+    #rider { transition: transform 1.4s cubic-bezier(.45, .05, .2, 1), width .9s cubic-bezier(.3, 1.2, .5, 1); }
+    #rider img { animation: bob 4.6s ease-in-out infinite alternate; }
+    .swell { animation: drift 15s linear infinite; }
+    .mid { animation-duration: 10s; }
+    .near { animation-duration: 13s; }
+    #mini > div { transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1), opacity .25s, scale .4s; }
+    .done path { animation: draw .45s .1s cubic-bezier(.5, 0, .2, 1) backwards; }
+    .tile svg { transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+    .tile:is(:hover, :has(:checked)) svg { transform: translate(11%, -7px); }
+  }
+}
+@keyframes drift { to { transform: translateX(var(--long)); } }
+@keyframes bob { from { transform: translateY(5px) rotate(-3deg); } to { transform: translateY(-4px) rotate(3deg); } }
+@keyframes draw { from { stroke-dashoffset: 20; } }
+/* A new theme spreads from where it was chosen. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: spread .75s cubic-bezier(.4, 0, .2, 1); }
+@keyframes spread { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+
+@media (forced-colors: active) { .sea { display: none; } }
+/* Else it would be behind the button. */
+@media (width <= 1100px) { body.end { --wave: 76px; } }
+@media (width <= 660px) {
+  #engines, .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .beside { grid-template-columns: minmax(0, 1fr); }
+  #mini { display: none; }
+}
+@media (height <= 620px) {
+  body, body.end { --wave: 46px; --tide: calc(5vh + 7vh * var(--at)); }
+  .stage { height: calc(88vh - 38px); }
+  .stage section { align-content: start; padding-top: 16px; }
+  .tile { height: 66px; }
+  .tile svg { height: 34px; }
+}
+</style>
+<script id="data" type="application/json">{{data}}</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <pattern id="far" width="620" height="44" patternUnits="userSpaceOnUse"><path fill="var(--far)" d="M0 6C90 6 140 34 270 34S510 6 620 6V44H0Z"/></pattern>
+  <pattern id="mid" width="480" height="44" patternUnits="userSpaceOnUse"><path fill="var(--mid)" d="M0 8C70 8 110 32 210 32S400 8 480 8V44H0Z"/></pattern>
+  <pattern id="near" width="780" height="44" patternUnits="userSpaceOnUse"><path fill="var(--near)" d="M0 4C120 4 180 36 340 36S650 4 780 4V44H0Z"/></pattern>
+  <pattern id="beach" width="620" height="44" patternUnits="userSpaceOnUse"><path fill="var(--base)" d="M0 6C90 6 140 34 270 34S510 6 620 6V44H0Z"/></pattern>
+</svg>
+<main class="stage">
+<section aria-labelledby="welcome">
+  <h1 id="welcome">Welcome to Surfast</h1>
+  <p class="lead">Bring your bookmarks, pick a look and decide what gets blocked. You can change every answer later in Settings.</p>
+</section>
+<section aria-labelledby="bring" hidden>
+  <h1 id="bring">Bring your things along</h1>
+  <p class="lead">Your other browsers stay as they are. Surfast only adds what you don't have yet.</p>
+  <div class="group" id="browsers"></div>
+</section>
+<section aria-labelledby="look" hidden>
+  <h1 id="look">Pick your look</h1>
+  <p class="lead">It colors the bar, the menus and Surfast's own pages. Sites that have a dark theme follow it.</p>
+  <div class="choices" id="themes" role="radiogroup" aria-labelledby="look"></div>
+</section>
+<section aria-labelledby="search" hidden>
+  <h1 id="search">Search and privacy</h1>
+  <p class="lead">What you type in the address bar is sent to this search engine when you press Enter, not before.</p>
+  <div class="choices" id="engines" role="radiogroup" aria-labelledby="search"></div>
+  <div class="group">
+    <label><span>Block ads and trackers<small>Also ads in YouTube videos. The shield beside the address turns this off for a site.</small></span><input type="checkbox" role="switch" name="ads" data-on="block" data-off="allow"></label>
+    <label><span>Block pop-ups<small>Windows and tabs that sites open without a click.</small></span><input type="checkbox" role="switch" name="popups" data-on="block" data-off="allow"></label>
+    <label><span>Offer to save passwords<small>They stay on this PC, encrypted by Windows.</small></span><input type="checkbox" role="switch" name="passwords"></label>
+  </div>
+</section>
+<section aria-labelledby="tab" hidden>
+  <h1 id="tab">Your new tab page</h1>
+  <p class="lead">Choose what you see each time you open a tab.</p>
+  <div class="beside">
+    <div class="group">
+      <label><span>Favorites<small>Your first six bookmarks.</small></span><input type="checkbox" role="switch" name="favorites"></label>
+      <label><span>Privacy report<small>What was blocked lately.</small></span><input type="checkbox" role="switch" name="report"></label>
+      <label><span>Recently visited pages</span><input type="checkbox" role="switch" name="recent"></label>
+      <label><span>Weather<small id="place"></small></span><input type="search" id="place-name" placeholder="Town or city" autocomplete="off" spellcheck="false"></label>
+      <div id="places" hidden></div>
+    </div>
+    <div id="mini" aria-hidden="true">
+      <div class="weather"><p><b></b></p></div>
+      <div class="favorites"><p><b></b><b></b><b></b><b></b><b></b><b></b></p></div>
+      <div class="report"><p><b></b></p></div>
+      <div class="recent"><p><b></b><b></b><b></b></p></div>
+    </div>
+  </div>
+</section>
+<section aria-labelledby="ready" hidden>
+  <h1 id="ready">Ready to surf</h1>
+  <p class="lead">Press <kbd>Ctrl</kbd> <kbd>L</kbd> to type an address or a search, and <kbd>Ctrl</kbd> <kbd>T</kbd> for a new tab. The ••• button has everything else.</p>
+  <div class="group">
+    <div id="default"><span>Default browser<small>Windows asks which browser opens links.</small></span><button data-open="default">Open Windows settings</button></div>
+    <label><span>When Surfast starts</span>
+      <select name="startup"><option value="new">Open a new tab</option><option value="restore">Open the tabs from last time</option></select></label>
+  </div>
+</section>
+<footer>
+  <button id="back" class="plain" hidden>Back</button>
+  <p id="status" role="status"></p>
+  <button id="skip" class="plain">Skip setup</button>
+  <button id="next" class="main">Get started</button>
+</footer>
+</main>
+<div class="sea" aria-hidden="true">
+  <div class="tide">
+    <div class="swell far"><svg><rect width="100%" height="100%" fill="url(#far)"/></svg></div>
+    <div id="rider"><img src="/logo.ico" alt="" draggable="false"></div>
+    <div class="swell mid"><svg><rect width="100%" height="100%" fill="url(#mid)"/></svg></div>
+    <div class="swell near"><svg><rect width="100%" height="100%" fill="url(#near)"/></svg></div>
+  </div>
+  <div class="swell beach"><svg><rect width="100%" height="100%" fill="url(#beach)"/></svg></div>
+</div>
+<input id="file" type="file" accept=".csv" hidden>
+<script src="/page.js"></script>
+<script src="/place.js"></script>
+<script src="/setup.js"></script>

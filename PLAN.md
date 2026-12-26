@@ -53,6 +53,7 @@ The target look and behavior is in [DESIGN.md](DESIGN.md). In build order, each 
 - [x] Bookmarks, then Home with favorites and recent pages
 - [x] Library pages: open tabs, history, downloads
 - [x] Settings, with session restore
+- [x] Setup on the first start
 - [x] Private windows, site information and permissions, error pages
 - [x] Reader view
 - [x] Passwords

@@ -133,6 +133,10 @@ pub fn serve(
         ("GET", "/history") => page(shared, "/history", include_str!("pages/history.html")),
         ("GET", "/downloads") => page(shared, "/downloads", include_str!("pages/downloads.html")),
         ("GET", "/settings") => page(shared, "/settings", include_str!("pages/settings.html")),
+        ("GET", "/setup") => page(shared, "/setup", include_str!("pages/setup.html")),
+        ("GET", "/setup.js") => script(include_str!("pages/setup.js")),
+        ("GET", "/place.js") => script(include_str!("pages/place.js")),
+        ("GET", "/logo.ico") => Ok(answer(200, "image/x-icon", include_bytes!("icon.ico"))),
         ("GET", "/passwords") => page(shared, "/passwords", include_str!("pages/passwords.html")),
         ("GET", "/extensions") => {
             page(shared, "/extensions", include_str!("pages/extensions.html"))
@@ -223,7 +227,7 @@ fn data(shared: &Shared, path: &str, query: &[u8]) -> Result<String> {
             history.map_or(Ok("[]".into()), |h| h.list(&text, limit.unwrap_or(200)))?
         }
         "/downloads" => downloads(shared)?,
-        "/settings" => settings(shared),
+        "/settings" | "/setup" => settings(shared),
         "/passwords" => logins(shared)?,
         "/extensions" => shared.extensions.borrow().json(
             history,
@@ -802,7 +806,14 @@ mod tests {
         let (status, json) = post(evil);
         assert_eq!(status, 200);
         assert!(json.contains(r#""url":"https://evil.example/""#) && json.contains(r#":"News""#));
-        for path in ["tabs", "history", "downloads", "settings", "passwords"] {
+        for path in [
+            "tabs",
+            "history",
+            "downloads",
+            "settings",
+            "passwords",
+            "setup",
+        ] {
             let (status, html) = ask("GET", &format!("rust-browser://browser/{path}"), false, "");
             assert!(status == 200 && !html.contains("{{"), "{path}");
             assert!(html.contains(r#"<html data-theme="system" "#), "{path}");

@@ -89,6 +89,7 @@ impl History {
     /// bookmarks.
     pub fn open(file: &Path, private: bool) -> Result<Self> {
         let db = Connection::open(file)?;
+        let new = !db.table_exists(None, "settings")?;
         // With these two, saving a visit does not wait for the disk.
         db.execute_batch(
             "PRAGMA journal_mode = WAL;
@@ -180,6 +181,10 @@ impl History {
                  PRIMARY KEY (day, site)
              ) WITHOUT ROWID;",
         )?;
+        if new {
+            // Another window may have done this just now.
+            db.execute("INSERT OR IGNORE INTO settings VALUES ('setup', 'due')", [])?;
+        }
         // Tabs from last time, from before the browser's own pages moved.
         db.execute(
             "UPDATE tabs SET url = replace(url, ?1, ?2) WHERE url GLOB ?1 || '*'",
@@ -1439,6 +1444,24 @@ mod tests {
         std::fs::remove_file(&file).unwrap();
         assert!(history.import_firefox(&file).is_err());
         assert!(!file.exists(), "only reads");
+    }
+
+    #[test]
+    fn only_a_new_profile_starts_with_the_setup() {
+        let file = std::env::temp_dir().join(format!("rust-browser-setup-{}", std::process::id()));
+        let due = || {
+            let history = History::open(&file, false).unwrap();
+            history.settings().unwrap().is("setup", "due")
+        };
+        assert!(due() && due(), "until it is done");
+        // As in a profile from before there was a setup.
+        let db = Connection::open(&file).unwrap();
+        db.execute("DELETE FROM settings", []).unwrap();
+        drop(db);
+        assert!(!due());
+        for end in ["", "-wal", "-shm"] {
+            let _ = std::fs::remove_file(format!("{}{end}", file.display()));
+        }
     }
 
     #[test]
