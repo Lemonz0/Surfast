@@ -65,6 +65,17 @@ Root: HKA; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueNa
 Filename: "{app}\surfast.exe"; Description: "Open Surfast"; Flags: nowait postinstall skipifsilent
 
 [Code]
+// The browser closes itself when an update is asked for there. It comes back also if that failed.
+procedure DeinitializeSetup;
+var
+  Browser: String;
+  Error: Integer;
+begin
+  Browser := ExpandConstant('{param:reopen}');
+  if Browser <> '' then
+    Exec(Browser, '--reopen', '', SW_SHOWNORMAL, ewNoWait, Error);
+end;
+
 // The page engine is a part of Windows 11, but may be missing in Windows 10.
 function HasEngine: Boolean;
 var

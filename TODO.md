@@ -70,7 +70,6 @@ Design: [Preview coverage and review checks](DESIGN.md#preview-coverage-and-revi
 
 - [ ] The one feature that makes it worth using over Brave
 - [ ] Sign the installer, as Windows warns about it until then
-- [ ] An update waits until all windows are closed: offer to restart
 - [ ] As the default browser, every link from another program opens a window of its own
 - [ ] A plan of Open-Meteo or another source for the weather: it is only free for non-commercial use, and asks to be named
 - [ ] Draw with the GPU of the screen: the fast one is always used now, which costs a laptop battery ([why](PLAN.md#known-hard-parts))

@@ -126,6 +126,8 @@ enum Target {
     Tab(u64),
     Group(u64),
     Window,
+    /// The window, to open it again in the new version.
+    Update,
 }
 
 /// Something that closes once its pages agree.
@@ -146,7 +148,7 @@ impl Target {
         match self {
             Self::Tab(id) => tab.id == id,
             Self::Group(id) => tab.group == Some(id),
-            Self::Window => true,
+            Self::Window | Self::Update => true,
         }
     }
 }
@@ -302,12 +304,14 @@ impl App for Browser {
 
     /// Opens the first page, which the engine can load while the graphics are still being set up.
     fn opening(&mut self, ctx: &mut Context) {
-        let (new, own) = (self.is("startup", "new"), process::id());
+        let start = self.start.take();
+        let again = start.as_deref() == Some(update::REOPEN);
+        let (new, own) = (self.is("startup", "new") && !again, process::id());
         if let Some(history) = self.shared.history.get().filter(|_| new && !self.private()) {
             let count = history.count_closed(&|id| id != own && system::is_open(id));
             self.shared.offer.set(report(count).unwrap_or_default());
         }
-        match self.start.take() {
+        match start.filter(|_| !again) {
             Some(start) => {
                 let start = address::to_url(&start, self.toolbar.engine);
                 self.open_tab(ctx, start.as_str());
@@ -500,7 +504,7 @@ impl App for Browser {
 impl Drop for Browser {
     fn drop(&mut self) {
         if let Some(history) = self.shared.history.get().filter(|_| !self.private()) {
-            let keep = self.is("startup", "restore");
+            let keep = self.is("startup", "restore") || update::reopens();
             report(history.end_window(process::id(), keep, &system::is_open));
         }
         self.rules.ads.save_counts();
@@ -1150,6 +1154,10 @@ impl Browser {
             }
             Command::Settings => {
                 self.apply_settings(ctx);
+                Ok(())
+            }
+            Command::Update => {
+                self.ask_to_close(ctx, Target::Update);
                 Ok(())
             }
             Command::Verify(id) => {
@@ -2047,7 +2055,10 @@ impl Browser {
                 }
             }
             Target::Group(id) => self.close_group(ctx, id),
-            Target::Window => {
+            Target::Window | Target::Update => {
+                if target == Target::Update {
+                    update::reopen();
+                }
                 self.closing.clear();
                 ctx.host_commands.push(HostCommand::Close);
             }
@@ -2640,6 +2651,7 @@ mod tests {
             (Target::Tab(6), vec![]),
             (Target::Group(9), vec![3, 4]),
             (Target::Window, vec![1, 3, 4]),
+            (Target::Update, vec![1, 3, 4]),
         ] {
             let mut closing = Closing {
                 target,

@@ -6,7 +6,11 @@ use std::{
     fs,
     path::{Path, PathBuf},
     process::Command,
-    thread,
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering::Relaxed},
+    },
+    thread::{self, JoinHandle},
 };
 
 use windows::{
@@ -28,6 +32,10 @@ const EVERY: i64 = 60 * 60;
 const CHECKED: &str = "update-checked";
 /// Exists while a window is open. The installer knows this name too.
 const RUNNING: &HSTRING = h!("Surfast");
+/// The argument to open the tabs of the last window with, whatever the settings say.
+pub const REOPEN: &str = "--reopen";
+/// Whether to open the browser again once it is closed.
+static REOPENS: AtomicBool = AtomicBool::new(false);
 
 /// Whether the installer put the program where it is.
 pub fn is_installed() -> bool {
@@ -42,39 +50,63 @@ pub fn hold() -> Option<Owned<HANDLE>> {
     report(held?).map(|held| unsafe { Owned::new(held) })
 }
 
+/// Where to get updates, unless this copy does not update itself.
+fn releases() -> Option<&'static str> {
+    RELEASES.filter(|_| is_installed())
+}
+
 /// Looks for a new version in the background if it is time for that.
 pub fn look(history: &History) {
-    let Some(releases) = RELEASES.filter(|_| is_installed()) else {
-        return;
-    };
-    if report(history.claim(CHECKED, EVERY)) != Some(true) {
-        return;
+    if releases().is_some() && report(history.claim(CHECKED, EVERY)) == Some(true) {
+        check();
     }
-    thread::spawn(move || {
+}
+
+/// Fetches a new version in the background if there is one. The result is whether that worked.
+pub fn check() -> Option<JoinHandle<bool>> {
+    let releases = releases()?;
+    Some(thread::spawn(move || {
+        // Two at once would fetch the same file.
+        static ONE: Mutex<()> = Mutex::new(());
+        let _one = ONE.lock();
         let done = folder().and_then(|folder| fetch(releases, &folder, own()));
-        if let Err(error) = done {
-            eprintln!("no updates: {error}");
-        }
-    });
+        report(done.map_err(|error| format!("no updates: {error}"))).is_some()
+    }))
+}
+
+/// Opens the browser again after the window that is closing now, with its tabs.
+pub fn reopen() {
+    REOPENS.store(true, Relaxed);
+}
+
+pub fn reopens() -> bool {
+    REOPENS.load(Relaxed)
 }
 
 /// Installs the version that is ready, if this was the last window.
 pub fn install() {
     let is_open = unsafe { OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, RUNNING) };
     // SAFETY: nothing else closes it.
-    if is_open.map(|open| unsafe { Owned::new(open) }).is_ok() || !is_installed() {
-        return;
-    }
-    if let Some((_, setup)) = ready() {
-        let quiet = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"];
-        report(Command::new(setup).args(quiet).spawn());
+    let is_last = is_open.map(|open| unsafe { Owned::new(open) }).is_err() && is_installed();
+    let own = report(std::env::current_exe()).filter(|_| reopens());
+    let started = ready().filter(|_| is_last).and_then(|(_, setup)| {
+        let mut setup = Command::new(setup);
+        setup.args(["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]);
+        // Only the installer can open the browser again, as it can't replace a program that runs.
+        if let Some(own) = &own {
+            setup.arg(format!("/reopen={}", own.display()));
+        }
+        report(setup.spawn())
+    });
+    if let (Some(own), None) = (own, started) {
+        report(Command::new(own).arg(REOPEN).spawn());
     }
 }
 
 /// What to say about updates on the settings page.
 pub fn status() -> String {
     match ready() {
-        _ if RELEASES.is_none() || !is_installed() => "This copy does not update itself.".into(),
+        _ if releases().is_none() => "This copy does not update itself.".into(),
         Some((version, _)) => {
             format!("Version {version} is ready. It is installed when you close all windows.")
         }
@@ -90,7 +122,8 @@ fn folder() -> Result<PathBuf, Box<dyn Error>> {
     Ok(engine::profile()?.join("update"))
 }
 
-fn ready() -> Option<(String, PathBuf)> {
+/// The version that can be installed, with its installer.
+pub fn ready() -> Option<(String, PathBuf)> {
     newest(&folder().ok()?, own())
 }
 
@@ -136,8 +169,8 @@ fn fetch(releases: &str, folder: &Path, own: &str) -> Result<(), Box<dyn Error>>
         return Err("the installer is damaged".into());
     }
     fs::create_dir_all(folder)?;
-    // Never a half-written one under the final name.
-    let part = folder.join("part");
+    // Never a half-written one under the final name, also if another window fetches it too.
+    let part = folder.join(format!("part-{}", std::process::id()));
     fs::write(&part, data)?;
     Ok(fs::rename(part, setup)?)
 }

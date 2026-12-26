@@ -8,6 +8,7 @@ use std::{
     os::windows::process::CommandExt,
     path::PathBuf,
     process,
+    thread::JoinHandle,
     time::SystemTime,
 };
 
@@ -54,6 +55,8 @@ pub struct Shared {
     /// The password that is about to be shown or copied.
     pub grant: RefCell<Option<Grant>>,
     pub weather: Weather,
+    /// The look for a new version that the settings page asked for.
+    pub check: RefCell<Option<JoinHandle<bool>>>,
 }
 
 pub struct Live {
@@ -539,6 +542,8 @@ fn choose(shared: &Shared, form: &[u8], run: &dyn Fn(Command)) -> Result<Respons
             Some(Ok(places)) => answer(200, "application/json", places),
             Some(Err(error)) => return Err(error.into()),
         });
+    } else if let Some(update) = field(form, "update") {
+        return check(shared, update == "start", run);
     } else if field(form, "pick").is_some() {
         run(Command::PickFolder);
     } else if field(form, "import").as_deref() == Some("Firefox") {
@@ -595,6 +600,32 @@ fn choose(shared: &Shared, form: &[u8], run: &dyn Fn(Command)) -> Result<Respons
             }
         }
     }
+    Ok(answer(200, "text/plain", text))
+}
+
+/// Looks for a new version, and installs it if no other window would have to close for that. Takes one
+/// request to `start`, and then others for the result, until that is not 202 any more.
+fn check(shared: &Shared, start: bool, run: &dyn Fn(Command)) -> Result<Response<Vec<u8>>> {
+    let mut check = shared.check.borrow_mut();
+    if start && check.as_ref().is_none_or(JoinHandle::is_finished) {
+        *check = update::check();
+    }
+    if check.as_ref().is_some_and(|check| !check.is_finished()) {
+        return Ok(answer(202, "text/plain", ""));
+    }
+    let worked = check
+        .take()
+        .is_some_and(|check| check.join().unwrap_or(false));
+    // One may be there from before, also without a connection.
+    let text = match update::ready() {
+        Some(_) if shared.private.get() || system::has_other_windows() => update::status(),
+        Some((version, _)) => {
+            run(Command::Update);
+            format!("Version {version} is ready. Surfast restarts to install it.")
+        }
+        None if worked => "This is the newest version.".into(),
+        None => "Could not look for a new version. Check the connection and try again.".into(),
+    };
     Ok(answer(200, "text/plain", text))
 }
 

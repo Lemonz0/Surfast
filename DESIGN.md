@@ -331,7 +331,7 @@ Use 23 px semibold page titles on 30 px lines, 13 px semibold group headings and
 | Permissions | Defaults and per-origin exceptions for camera, microphone, location, notifications, clipboard and automatic downloads. Reset a site to defaults. |
 | Performance | Tab suspension toggle and delay, site exclusions, and memory use. Preserve active media, unsaved forms and transfers. |
 | Accessibility | Text scale, contrast, reduced motion, keyboard navigation and captions. Respect Windows preferences. |
-| About | Installed version, update status, licenses, help and shortcuts. Only show successful updates after confirmation from the updater. |
+| About | Installed version, update status, a button that looks for an update and restarts into it, licenses, help and shortcuts. Only show successful updates after confirmation from the updater. |
 
 ### Recovery and exceptional states
 

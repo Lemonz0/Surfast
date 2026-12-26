@@ -20,6 +20,7 @@ $('defaults').append(...data.permissions.map(([id, title]) => el('label', {}, el
 $('only-private').hidden = !data.private;
 // Windows only knows a browser that was installed.
 $('default').hidden = !data.installed;
+$('check').hidden = !data.installed;
 
 const fields = [...document.querySelectorAll('.group [name]')];
 const send = async (form, done = '') => {
@@ -99,6 +100,22 @@ render = () => {
 };
 render();
 
+let checking = false;
+$('check').onclick = async () => {
+  if (checking) return;
+  checking = true;
+  const ask = (update) => post('/settings', new URLSearchParams({ update }));
+  let answer = await ask('start');
+  while (answer.status === 202) {
+    $('update').textContent = 'Looking for a new version…';
+    await new Promise((done) => setTimeout(done, 300));
+    answer = await ask('wait');
+  }
+  const text = await answer.text();
+  await refresh();
+  $('update').textContent = text;
+  checking = false;
+};
 $('pick').onclick = () => send({ pick: 'folder' });
 for (const b of document.querySelectorAll('[data-open]')) b.onclick = () => send({ open: b.dataset.open });
 

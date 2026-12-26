@@ -6,7 +6,7 @@ A fast, minimal browser for Windows, written in Rust. It draws its own interface
 
 Get `Surfast-Setup.exe` from the [latest release](https://github.com/Lemonz0/Surfast/releases/latest). It needs 64-bit Windows 10 or 11 and no administrator. The installer is not signed, so Windows may warn about it: choose **More info** and then **Run anyway**.
 
-An installed browser looks for a new version every hour, and installs it once all its windows are closed. Bookmarks, history and logins are in `%LOCALAPPDATA%\Surfast`, and stay there when Surfast is uninstalled.
+An installed browser looks for a new version every hour, and installs it once all its windows are closed. **Settings → About → Check for updates** does both at once. Bookmarks, history and logins are in `%LOCALAPPDATA%\Surfast`, and stay there when Surfast is uninstalled.
 
 ## Build
 

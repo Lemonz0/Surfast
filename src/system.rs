@@ -464,25 +464,39 @@ pub fn focus_question(window: HWND) -> bool {
     unsafe { EnumWindows(Some(each), LPARAM(window.0 as _)) }.is_err()
 }
 
+/// The path of the program that runs as the process with this id, empty if it has ended.
+fn program(id: u32) -> Result<String> {
+    let mut name = [0; 1024];
+    let (mut size, mut code) = (name.len() as u32, 0);
+    unsafe {
+        let process = Owned::new(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id)?);
+        GetExitCodeProcess(*process, &mut code)?;
+        if code != STILL_ACTIVE.0 as u32 {
+            return Ok(String::new());
+        }
+        let text = PWSTR(name.as_mut_ptr());
+        QueryFullProcessImageNameW(*process, PROCESS_NAME_WIN32, text, &mut size)?;
+    }
+    Ok(String::from_utf16_lossy(&name[..size as usize]))
+}
+
 /// Whether a window of this browser runs as the process with this id.
 pub fn is_open(id: u32) -> bool {
-    let name = || -> Result<String> {
-        let mut name = [0; 1024];
-        let (mut size, mut code) = (name.len() as u32, 0);
-        unsafe {
-            let process = Owned::new(OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id)?);
-            GetExitCodeProcess(*process, &mut code)?;
-            if code != STILL_ACTIVE.0 as u32 {
-                return Ok(String::new());
-            }
-            let text = PWSTR(name.as_mut_ptr());
-            QueryFullProcessImageNameW(*process, PROCESS_NAME_WIN32, text, &mut size)?;
-        }
-        Ok(String::from_utf16_lossy(&name[..size as usize]))
-    };
     // Windows gives the ids of ended processes to others.
     let own = std::env::current_exe().unwrap_or_default();
-    name().is_ok_and(|name| Path::new(&name).file_name() == own.file_name())
+    program(id).is_ok_and(|name| Path::new(&name).file_name() == own.file_name())
+}
+
+/// Whether this copy of the browser has other windows, also private ones.
+pub fn has_other_windows() -> bool {
+    unsafe extern "system" fn each(window: HWND, _: LPARAM) -> BOOL {
+        let (mut id, own) = (0, std::process::id());
+        unsafe { GetWindowThreadProcessId(window, Some(&mut id)) };
+        let same = || program(id).is_ok_and(|p| program(own).is_ok_and(|o| p == o));
+        (id == own || !same()).into()
+    }
+    // Finding one ends this early, which counts as an error.
+    unsafe { EnumWindows(Some(each), LPARAM(0)) }.is_err()
 }
 
 #[cfg(test)]

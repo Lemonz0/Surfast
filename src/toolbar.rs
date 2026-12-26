@@ -92,6 +92,8 @@ pub enum Command {
     Clear(Kind, i64),
     /// Follow the settings, which have changed.
     Settings,
+    /// Close the window, install the new version and open the tabs again.
+    Update,
     /// Ask for the folder that downloads go to.
     PickFolder,
     FocusPage,

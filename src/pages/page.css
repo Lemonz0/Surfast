@@ -206,6 +206,7 @@ section > h1 + .group { margin-top: 16px; }
 [role=switch]:checked::before { left: 18px; background: AccentColorText; }
 @media (forced-colors: active) { [role=switch]::before { background: ButtonText; } [role=switch]:checked { background: Highlight; forced-color-adjust: none; } }
 #updates { margin-bottom: 12px; }
+#version { margin-left: auto; }
 #extensions > * + * { margin-top: 12px; }
 #extensions .group > div > :first-child { flex: 1; }
 #extensions .group > details { display: block; }
