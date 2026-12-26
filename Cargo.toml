@@ -1,0 +1,25 @@
+[package]
+name = "surfast"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+
+[dependencies]
+adblock = { version = "0.14.0", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
+rust-glass = "0.4"
+url = "2.5"
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Globalization", "Win32_Networking_WinInet", "UI_ViewManagement", "Security_Credentials_UI", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D12", "Win32_Graphics_Dxgi", "Win32_Graphics_Gdi", "Win32_Security_Authentication_Identity", "Win32_Security_Credentials", "Win32_Security_Cryptography", "Win32_System_DataExchange", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_WinRT", "Win32_Graphics_Imaging", "Win32_System_Com", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_UI_Shell_Common", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"] }
+wry = "0.58.2"
+
+[build-dependencies]
+winresource = { version = "0.1.34", default-features = false }
+
+# Opens the first page while the graphics are set up, see vendor/rust-glass/CHANGES.md.
+[patch.crates-io]
+rust-glass = { path = "vendor/rust-glass" }
+
+[[bench]]
+name = "startup"
+harness = false

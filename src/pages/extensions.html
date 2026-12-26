@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Extensions</title>
+<style>{{style}}</style>
+<script id="data" type="application/json">{{data}}</script>
+<div class="library">
+{{navigation}}
+<main>
+  <h1>Extensions</h1>
+  <p class="quiet" id="about">On the page of an extension in the <a href="https://chromewebstore.google.com/">Chrome Web Store</a> or in <a href="https://microsoftedge.microsoft.com/addons/">Edge Add-ons</a>, click the extensions button in the bar to add it. Extensions do not run in private windows.</p>
+  <p class="quiet" id="private" hidden>Extensions do not run in private windows. Open this page in another window to change them.</p>
+  <div class="tools"><button id="file">Add from a .crx file</button><button id="folder">Add from a folder</button></div>
+  <div class="group" id="updates"><label><span>Update extensions from the stores<small>Every 6 hours, by asking Google or Microsoft for new versions of what you have. An update that wants to do more waits for your answer.</small></span><input type="checkbox" role="switch" name="extension-updates"></label></div>
+  <p id="status" role="status"></p>
+  <div id="extensions"></div>
+</main>
+</div>
+<dialog id="offer" aria-labelledby="offer-title">
+  <form method="dialog">
+    <h2 id="offer-title"></h2>
+    <section id="wants"></section>
+    <p class="quiet">Only add extensions from people you trust.</p>
+    <div><button autofocus>Cancel</button><button class="main" value="add">Add</button></div>
+  </form>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form method="dialog">
+    <h2 id="sheet-title">Remove this extension?</h2>
+    <p class="quiet" id="which"></p>
+    <div><button autofocus>Cancel</button><button class="main" value="remove">Remove</button></div>
+  </form>
+</dialog>
+<script src="/page.js"></script>
+<script src="/extensions.js"></script>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Settings</title>
+<style>{{style}}</style>
+<script id="data" type="application/json">{{data}}</script>
+<div class="library">
+<div>
+{{navigation}}
+<nav class="side sections" aria-label="Settings">
+  <a href="#general">General</a>
+  <a href="#appearance">Appearance</a>
+  <a href="#new-tab">New tab</a>
+  <a href="#search">Search</a>
+  <a href="#privacy">Privacy</a>
+  <a href="#permissions">Permissions</a>
+  <a href="#performance">Performance</a>
+  <a href="#accessibility">Accessibility</a>
+  <a href="#about">About</a>
+</nav>
+</div>
+<main>
+<section id="general">
+  <h1>General</h1>
+  <h2>Startup</h2>
+  <div class="group">
+    <label><span>When the browser starts<small>Tabs from last time load when you first go to them.</small></span>
+      <select name="startup"><option value="new">Open a new tab</option><option value="restore">Open the tabs from last time</option></select></label>
+    <div id="default"><span>Default browser<small>Windows asks which browser opens links.</small></span><button data-open="default">Open Windows settings</button></div>
+  </div>
+  <h2>Downloads</h2>
+  <div class="group">
+    <div><span>Save files to<small id="folder"></small></span><button id="pick">Change</button></div>
+    <label><span>Ask where to save each file</span><input type="checkbox" role="switch" name="ask"></label>
+  </div>
+  <h2>Passwords</h2>
+  <div class="group">
+    <div><span>Saved passwords and forms</span><a href="/passwords">Open passwords</a></div>
+  </div>
+  <h2>Extensions</h2>
+  <div class="group">
+    <div><span>Add, turn off or remove extensions</span><a href="/extensions">Open extensions</a></div>
+  </div>
+  <h2>From other browsers</h2>
+  <div class="group" id="browsers"></div>
+</section>
+<section id="appearance">
+  <h1>Appearance</h1>
+  <div class="group">
+    <label><span>Theme<small>Sites that have a dark theme follow this too.</small></span>
+      <select name="theme"><option value="system">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option><option value="dusk">Dusk</option><option value="evergreen">Evergreen</option><option value="atlantic">Atlantic</option><option value="merlot">Burgundy</option><option value="sandstone">Sandstone</option><option value="sage">Sage</option></select></label>
+    <label><span>Glass of menus<small>Left is more see-through, right is more tinted. Open the ••• menu to see it. Menus are solid while transparency effects are off in Windows.</small></span>
+      <input type="range" name="glass" min="0" max="100" step="10"></label>
+    <label><span>Zoom<small>For all pages. Ctrl+0 goes back to this.</small></span>
+      <select name="zoom"></select></label>
+  </div>
+</section>
+<section id="new-tab">
+  <h1>New tab</h1>
+  <div class="group">
+    <label><span>Show favorites<small>The first six bookmarks.</small></span><input type="checkbox" role="switch" name="favorites"></label>
+    <label><span>Show the privacy report<small>What was blocked on this PC in the last 30 or 7 days.</small></span><input type="checkbox" role="switch" name="report"></label>
+    <label><span>Show recently visited pages</span><input type="checkbox" role="switch" name="recent"></label>
+    <label><span>Weather<small id="place"></small></span><input type="search" id="place-name" placeholder="Town or city" autocomplete="off" spellcheck="false"></label>
+    <div id="places" hidden></div>
+    <div><span>Order of the favorites<small>Drag bookmarks to move them.</small></span><a href="/bookmarks">Open bookmarks</a></div>
+    <div><span>See how it looks</span><a href="/">Open the new tab page</a></div>
+  </div>
+</section>
+<section id="search">
+  <h1>Search</h1>
+  <div class="group">
+    <label><span>Search engine</span>
+      <select name="search"></select></label>
+    <label><span>Suggest pages from the history<small>While you type an address. Also completes the names of sites. Nothing you type is sent anywhere before you press Enter.</small></span><input type="checkbox" role="switch" name="suggestions"></label>
+  </div>
+</section>
+<section id="privacy">
+  <h1>Privacy</h1>
+  <div class="group">
+    <label><span>Ads and trackers<small>Blocked by the lists EasyList and EasyPrivacy, which the browser fetches from <a href="https://easylist.to/">easylist.to</a> every 4 days.</small></span>
+      <select name="ads"><option value="block">Block</option><option value="allow">Allow</option></select></label>
+    <label class="tall"><span>Sites that may show ads<small>One on each line, like example.com. The shield beside the address changes this for the site you are on.</small></span>
+      <textarea name="ads-allowed" rows="3" spellcheck="false"></textarea></label>
+    <label><span>Tracking protection of the page engine<small>Limits the cookies of trackers. Strict blocks the most, but some sites may not work.</small></span>
+      <select name="tracking"><option value="off">Off</option><option value="basic">Basic</option><option value="balanced">Balanced</option><option value="strict">Strict</option></select></label>
+    <label><span>Pop-ups<small>Windows and tabs that sites open without a click.</small></span>
+      <select name="popups"><option value="block">Block</option><option value="allow">Allow</option></select></label>
+    <div><span>Clear browsing data<small>History, cache, cookies with other site data, forms and passwords.</small></span><button id="clear">Clear</button></div>
+    <div><span>Private window<small>Keeps no history or cookies after you close it. Ctrl+Shift+N opens one.</small></span></div>
+  </div>
+</section>
+<section id="permissions">
+  <h1>Permissions</h1>
+  <h2>When a site asks</h2>
+  <div class="group" id="defaults"></div>
+  <h2>Sites with their own answer</h2>
+  <div class="group" id="exceptions"></div>
+  <p class="quiet">The shield beside the address shows and changes the permissions of the site you are on.</p>
+</section>
+<section id="performance">
+  <h1>Performance</h1>
+  <div class="group">
+    <label><span>Put background tabs to sleep<small>They use less memory then. Tabs that play sound or are in a call stay awake.</small></span>
+      <select name="sleep"><option value="1">After 1 minute</option><option value="5">After 5 minutes</option><option value="15">After 15 minutes</option><option value="60">After 1 hour</option><option value="never">Never</option></select></label>
+    <label class="tall"><span>Sites that stay awake<small>One on each line, like example.com.</small></span>
+      <textarea name="awake" rows="3" spellcheck="false"></textarea></label>
+    <div><span>Memory in use<small>All windows and tabs.</small></span><output id="memory"></output></div>
+  </div>
+</section>
+<section id="accessibility">
+  <h1>Accessibility</h1>
+  <div class="group">
+    <label><span>Reduce motion in the bar<small>Off follows the setting in Windows. Sites always follow Windows.</small></span><input type="checkbox" role="switch" name="motion" data-on="reduce" data-off="system"></label>
+    <div><span>Larger text<small>Zoom makes all pages larger.</small></span><a href="#appearance">Change zoom</a></div>
+    <div><span>Contrast themes<small>The browser follows Windows.</small></span><button data-open="contrast">Open Windows settings</button></div>
+    <div><span>Captions<small>The look of captions follows Windows on sites that support it.</small></span><button data-open="captions">Open Windows settings</button></div>
+  </div>
+  <p class="quiet">F6 moves the keyboard between the address, the page and the tabs. All shortcuts are listed under <a href="#about">About</a>.</p>
+</section>
+<section id="about">
+  <h1>About</h1>
+  <div class="group">
+    <div><span>Surfast<small id="update"></small></span><output id="version"></output></div>
+    <div><span>Page engine<small>Microsoft Edge WebView2. Windows keeps it up to date.</small></span><output id="engine"></output></div>
+  </div>
+  <h2>Shortcuts</h2>
+  <dl class="group" id="shortcuts"></dl>
+</section>
+<p id="status" role="status"></p>
+</main>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form method="dialog">
+    <h2 id="sheet-title">Clear browsing data</h2>
+    <label>From
+      <select name="hours">
+        <option value="1">The last hour</option>
+        <option value="24">The last 24 hours</option>
+        <option value="168">The last 7 days</option>
+        <option value="672">The last 4 weeks</option>
+        <option value="0">All time</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="history" checked> History and the privacy report</label>
+    <label class="check"><input type="checkbox" name="cache" checked> Cache</label>
+    <label class="check"><input type="checkbox" name="sites"> Cookies and other site data</label>
+    <label class="check"><input type="checkbox" name="forms"> Addresses and other forms</label>
+    <label class="check"><input type="checkbox" name="passwords"> Saved passwords</label>
+    <p class="quiet" id="signs-out" hidden>This signs you out of most sites and deletes what they saved on this PC.</p>
+    <p class="quiet" id="only-private" hidden>This clears only what private windows have kept so far, but passwords are deleted for all windows.</p>
+    <p class="quiet">This can't be undone. Bookmarks and downloads stay.</p>
+    <div><button autofocus>Cancel</button><button class="main" value="clear">Clear</button></div>
+  </form>
+</dialog>
+<script src="/page.js"></script>
+<script src="/settings.js"></script>

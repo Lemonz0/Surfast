@@ -1,0 +1,39 @@
+# Builds the installer and publishes it when a tag like v0.2.0 is pushed. Installed browsers get their
+# updates from there, see src/update.rs.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      SURFAST_RELEASES: ${{ github.server_url }}/${{ github.repository }}/releases
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag is the version in Cargo.toml
+        run: |
+          $version = (cargo metadata --format-version 1 --no-deps --locked | ConvertFrom-Json).packages[0].version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME, but Cargo.toml says $version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - run: cargo test --release --locked
+      - run: cargo build --release --locked
+      - name: Get Inno Setup
+        run: |
+          $setup = "$env:RUNNER_TEMP\innosetup.exe"
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe -OutFile $setup
+          if ((Get-FileHash $setup).Hash -ne '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') { throw 'Inno Setup is not the expected file' }
+          Start-Process $setup '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=$env:RUNNER_TEMP\inno" -Wait
+      - name: Make the installer
+        run: |
+          ./installer/licenses.ps1
+          & "$env:RUNNER_TEMP\inno\ISCC.exe" /Q installer\surfast.iss
+          if ($LASTEXITCODE) { throw 'The installer was not made' }
+          $hash = (Get-FileHash installer\output\Surfast-Setup.exe).Hash
+          "$env:VERSION $hash" | Out-File installer\output\latest.txt -Encoding ascii
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME installer/output/Surfast-Setup.exe installer/output/latest.txt --title "Surfast $env:VERSION" --generate-notes

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>History</title>
+<style>{{style}}</style>
+<script id="data" type="application/json">{{data}}</script>
+<div class="library">
+{{navigation}}
+<main>
+  <h1>History</h1>
+  <div class="tools">
+    <input id="search" type="search" placeholder="Search history" aria-label="Search history" autocomplete="off" spellcheck="false">
+    <button id="clear">Clear</button>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="list"></div>
+  <button id="more" hidden>Show more</button>
+</main>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <form method="dialog">
+    <h2 id="sheet-title">Clear history</h2>
+    <label>Pages visited in
+      <select name="hours">
+        <option value="1">The last hour</option>
+        <option value="24">The last 24 hours</option>
+        <option value="168">The last 7 days</option>
+        <option value="672">The last 4 weeks</option>
+        <option value="0">All time</option>
+      </select>
+    </label>
+    <p class="quiet">This can't be undone. Bookmarks, downloads and cookies stay.</p>
+    <div><button autofocus>Cancel</button><button class="main" value="clear">Clear</button></div>
+  </form>
+</dialog>
+<script src="/page.js"></script>
+<script src="/history.js"></script>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>New tab</title>
+<style>{{style}}</style>
+<script id="data" type="application/json">{{data}}</script>
+<main class="home">
+  <h1 class="spoken">New tab</h1>
+  <section id="offer" class="note" hidden>
+    <h2>The browser did not close properly</h2>
+    <p class="quiet" id="offer-text"></p>
+    <div><button id="fresh">Start fresh</button><button id="restore" class="main">Restore tabs</button></div>
+  </section>
+  <header>
+    <h2 id="favorites-title">Favorites</h2>
+    <div class="now"><time id="clock"></time><span id="weather" role="img" hidden><i></i><span></span></span></div>
+  </header>
+  <section id="private" class="note" hidden>
+    <h2>This is a private window</h2>
+    <p>Pages you visit here are left out of your history. Once you close all private windows, their cookies and other site data are deleted too.</p>
+    <p>Files you download and bookmarks you save stay on this PC.</p>
+    <p>You are not anonymous: sites, your internet provider, and your school or employer can still see what you do.</p>
+  </section>
+  <nav id="favorites" aria-labelledby="favorites-title"></nav>
+  <section id="report" aria-labelledby="report-title" hidden>
+    <header><h2 id="report-title">Privacy Report</h2><button id="period" class="action"><span></span><i>&#xe76c;</i></button></header>
+    <div class="card">
+      <div class="summary">
+        <div>
+          <svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path fill="currentColor" fill-opacity=".14" d="M20 2 37 8v13c0 10.5-7 17.5-17 21C10 38.5 3 31.5 3 21V8Z"/>
+            <path fill="currentColor" fill-opacity=".3" stroke="none" d="M20 2v40C10 38.5 3 31.5 3 21V8Z"/>
+            <path stroke-width="2.5" d="m13 21.5 5 5 9.5-10"/>
+          </svg>
+          <p id="summary"></p>
+          <button id="toggle" aria-expanded="false" aria-controls="details"><span></span><i></i></button>
+        </div>
+        <dl>
+          <div><dt>Ads blocked</dt><dd id="ads"></dd></div>
+          <div><dt>Tracker requests blocked</dt><dd id="trackers"></dd></div>
+          <div id="saved"><div><dt>Estimated data saved by ad blocker</dt><dd id="bytes"></dd></div><p id="unknown" class="quiet"></p><div id="bars" role="group"></div></div>
+        </dl>
+      </div>
+      <div id="details" hidden></div>
+    </div>
+  </section>
+  <section id="recent" aria-labelledby="recent-title">
+    <header><h2 id="recent-title">Recently Visited</h2><a class="action" href="/history">View history</a></header>
+    <ul></ul>
+  </section>
+  <a id="edit" href="/settings#new-tab" title="Choose what this page shows"><i>&#xe70f;</i>Edit</a>
+  <div id="tip" aria-hidden="true" hidden></div>
+</main>
+<script src="/page.js"></script>
+<script src="/home.js"></script>
